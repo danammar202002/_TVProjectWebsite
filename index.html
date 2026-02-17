@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek Retro TV • Signals & Relax</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        .tv-set {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            width: 900px;
+            max-width: 100%;
+        }
+
+        /* ========== TOPBAR (ULTIMATE + SIGNALS) ========== */
+        .topbar {
+            width: 100%;
+            background: linear-gradient(165deg, #3d3d3d, #1a1a1a);
+            border-radius: 35px 35px 20px 20px;
+            padding: 18px 25px;
+            box-shadow: 
+                0 20px 30px rgba(0,0,0,0.8),
+                inset 0 -5px 10px #0a0a0a,
+                inset 0 5px 12px #7a7a7a,
+                0 0 0 2px #4a4a4a;
+            border: 2px solid #4a4a4a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .topbar::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.15) 0px,
+                rgba(0,0,0,0.15) 2px,
+                transparent 2px,
+                transparent 5px
+            );
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        /* Left group: LCD + Signal Meter */
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .lcd-panel {
+            background: #0e1a0e;
+            border-radius: 18px;
+            padding: 12px 20px;
+            box-shadow: 
+                inset 0 0 15px #030303,
+                0 0 0 3px #2a5a2a,
+                0 0 15px #0f0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 2px solid #2f4f2f;
+        }
+
+        .lcd-led {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            animation: lcd-led-pulse 3s infinite;
+        }
+
+        @keyframes lcd-led-pulse {
+            0% { background: #0f0; box-shadow: 0 0 15px #0f0; }
+            25% { background: #ff0; box-shadow: 0 0 25px #ff0; }
+            50% { background: #0ff; box-shadow: 0 0 25px #0ff; }
+            75% { background: #f0f; box-shadow: 0 0 25px #f0f; }
+            100% { background: #0f0; box-shadow: 0 0 15px #0f0; }
+        }
+
+        .lcd-text {
+            color: #0f0;
+            text-shadow: 0 0 8px #0f0, 0 0 16px #0f0;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            line-height: 1.4;
+            -webkit-text-stroke: 1px #fff;
+            text-stroke: 1px #fff;
+            font-weight: bold;
+        }
+
+        .lcd-text .line { display: block; }
+
+        /* Signal Meter - 4 animated bars */
+        .signal-meter {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 40px;
+            padding: 5px 10px;
+            background: #111;
+            border-radius: 12px;
+            box-shadow: inset 0 0 8px black, 0 0 0 2px #2a5a2a;
+        }
+
+        .signal-bar {
+            width: 12px;
+            background: #0f0;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.2s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        /* Signal strength classes (set via JS) */
+        .signal-bar.sig1 { height: 12px; }
+        .signal-bar.sig2 { height: 20px; }
+        .signal-bar.sig3 { height: 28px; }
+        .signal-bar.sig4 { height: 36px; }
+
+        /* Individual bar animations for "scanning" effect */
+        .signal-bar:nth-child(1) { animation: signal-pulse 1.2s infinite; }
+        .signal-bar:nth-child(2) { animation: signal-pulse 1.2s infinite 0.3s; }
+        .signal-bar:nth-child(3) { animation: signal-pulse 1.2s infinite 0.6s; }
+        .signal-bar:nth-child(4) { animation: signal-pulse 1.2s infinite 0.9s; }
+
+        @keyframes signal-pulse {
+            0% { opacity: 0.9; box-shadow: 0 0 8px currentColor; }
+            50% { opacity: 1; box-shadow: 0 0 20px currentColor; background: #ff0; }
+            100% { opacity: 0.9; box-shadow: 0 0 8px currentColor; background: #0f0; }
+        }
+
+        /* Topbar buttons - 3D with icons */
+        .topbar-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-btn {
+            background: linear-gradient(145deg, #4a4a4a, #2a2a2a);
+            border: none;
+            color: #f0f0f0;
+            font-size: 1.3rem;
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 
+                0 7px 0 #1a1a1a,
+                0 10px 18px black,
+                inset 0 -2px 8px #8a8a8a,
+                inset 0 2px 5px #aaa;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            transition: all 0.15s cubic-bezier(0.2, 0, 0, 1), transform 0.25s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #5a5a5a;
+        }
+
+        /* Icons using pseudo-elements or text */
+        .topbar-btn::before {
+            font-size: 1.5rem;
+            filter: drop-shadow(0 2px 2px black);
+        }
+
+        #modeBtn::before { content: "☀"; }  /* Sun for mode */
+        #signalBtn::before { content: "📶"; } /* Signal icon (not emoji, but symbol) */
+        #relaxBtn::before { content: "☁"; }  /* Cloud for relax */
+        #settingsBtn::before { content: "⚙"; } /* Gear */
+
+        .topbar-btn:hover {
+            background: linear-gradient(145deg, #5a5a5a, #3a3a3a);
+            transform: scale(1.05);
+            box-shadow: 0 9px 0 #1a1a1a, 0 15px 25px black, inset 0 -2px 8px #aaa;
+        }
+
+        .topbar-btn:active {
+            transform: translateY(5px) scale(1.02);
+            box-shadow: 0 4px 0 #1a1a1a, 0 10px 18px black, inset 0 -2px 8px #aaa;
+        }
+
+        /* Settings panel (same as before) */
+        .settings-panel {
+            position: absolute;
+            top: calc(100% + 15px);
+            right: 10px;
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 25px 40px black, inset 0 1px 2px rgba(255,255,255,0.2), 0 0 0 2px #2a5a2a, 0 0 20px #0f0;
+            border: 1px solid #3a7a3a;
+            width: 300px;
+            display: none;
+            z-index: 30;
+            transform-origin: top right;
+            animation: slideSettings 0.3s ease-out;
+        }
+
+        @keyframes slideSettings {
+            0% { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .settings-panel.show { display: block; }
+
+        .settings-panel h3 {
+            color: #0f0;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 8px #0f0, 0 0 16px #0f0;
+            -webkit-text-stroke: 1px white;
+            text-stroke: 1px white;
+        }
+
+        .slider-group {
+            margin-bottom: 25px;
+        }
+
+        .slider-group label {
+            color: #ccc;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            text-shadow: 0 2px 3px black;
+        }
+
+        .slider-group input[type=range] {
+            width: 100%;
+            height: 8px;
+            background: #111;
+            border-radius: 5px;
+            -webkit-appearance: none;
+            outline: none;
+            box-shadow: inset 0 1px 5px black, 0 0 10px #0f0;
+        }
+
+        .slider-group input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            background: #0f0;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px #0f0, 0 2px 5px black;
+            transition: 0.1s;
+            border: 2px solid #fff;
+        }
+
+        .slider-group input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #ff0;
+            box-shadow: 0 0 25px #ff0;
+        }
+
+        .settings-btn {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border: none;
+            color: #0f0;
+            padding: 14px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 6px 0 #0a0a0a, 0 10px 15px black, inset 0 -2px 5px #4a4a4a;
+            transition: 0.1s;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px #0f0;
+            animation: pulse-glow 2s infinite;
+            border: 1px solid #2f4f2f;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 6px 0 #0a0a0a, 0 10px 15px black, 0 0 5px #0f0; }
+            50% { box-shadow: 0 6px 0 #0a0a0a, 0 10px 15px black, 0 0 20px #0f0; }
+            100% { box-shadow: 0 6px 0 #0a0a0a, 0 10px 15px black, 0 0 5px #0f0; }
+        }
+
+        .settings-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #0a0a0a, 0 8px 12px black;
+        }
+
+        /* ========== TV (enhanced with relax mode) ========== */
+        .tv {
+            width: 100%;
+            background: linear-gradient(145deg, #2f2f2f, #1f1f1f);
+            border-radius: 60px 60px 30px 30px;
+            box-shadow: 0 40px 60px rgba(0,0,0,0.95), inset 0 -15px 25px #1a1a1a, inset 0 15px 30px #5a5a5a, 0 0 0 2px #3f3f3f;
+            border: 12px solid #3f3f3f;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tv::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.15) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .screen {
+            background: var(--bg-color, #0a0f1a);
+            margin: 20px;
+            border-radius: 30px;
+            border: 8px solid #0f0f17;
+            box-shadow: inset 0 0 80px #000000, 0 0 40px var(--glow-color, #7fff00), 0 0 60px rgba(0,0,0,0.8);
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.6s ease, opacity 0.3s, filter 0.3s ease;
+            z-index: 2;
+        }
+
+        /* Relax mode class */
+        .screen.relax-mode {
+            filter: brightness(1.1) contrast(0.9) sepia(0.2) hue-rotate(10deg) !important;
+            animation: relax-breath 8s infinite !important;
+        }
+
+        @keyframes relax-breath {
+            0% { box-shadow: inset 0 0 80px #000, 0 0 40px #ffaaaa, 0 0 60px black; }
+            50% { box-shadow: inset 0 0 80px #000, 0 0 60px #ffddaa, 0 0 80px black; }
+            100% { box-shadow: inset 0 0 80px #000, 0 0 40px #ffaaaa, 0 0 60px black; }
+        }
+
+        .screen.power-off {
+            background: #111 !important;
+            box-shadow: inset 0 0 80px #000, 0 0 10px #222 !important;
+            filter: none !important;
+            animation: none !important;
+        }
+        .screen.power-off .time,
+        .screen.power-off .theme-label,
+        .screen.power-off .footer {
+            opacity: 0;
+        }
+
+        .screen::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 5px);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes advanced-flicker {
+            0% { opacity: 0.97; } 5% { opacity: 0.95; } 10% { opacity: 1; } 15% { opacity: 0.96; } 20% { opacity: 1; }
+            30% { opacity: 0.97; } 40% { opacity: 1; } 50% { opacity: 0.96; } 60% { opacity: 1; } 70% { opacity: 0.97; }
+            80% { opacity: 1; } 90% { opacity: 0.96; } 100% { opacity: 1; }
+        }
+        .screen:not(.relax-mode) { animation: advanced-flicker 12s infinite; }
+
+        @keyframes premium-flash {
+            0% { background-color: rgba(255,255,255,0.4); }
+            100% { background-color: transparent; }
+        }
+        .screen.flash { animation: premium-flash 0.2s ease-out; }
+
+        .time {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--text-color, #7fff00);
+            -webkit-text-stroke: 4px white;
+            text-stroke: 4px white;
+            text-shadow: 0 0 20px var(--glow-color, #7fff00), 0 0 40px var(--glow-color, #7fff00), 8px 8px 0 rgba(0,0,0,0.5), 12px 12px 20px black;
+            letter-spacing: 8px;
+            margin-bottom: 40px;
+            font-family: 'Courier New', monospace;
+            line-height: 1;
+            transition: color 0.6s ease, text-shadow 0.6s ease, opacity 0.3s;
+        }
+
+        .tv-controls {
+            background: rgba(51,51,51,0.8);
+            border-radius: 50px;
+            padding: 15px 20px;
+            backdrop-filter: blur(3px);
+            box-shadow: inset 0 -5px 0 #222, 0 15px 25px rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #666;
+        }
+
+        .tv-btn {
+            background: #444;
+            border: none;
+            color: white;
+            font-size: 2.8rem;
+            width: 85px;
+            height: 85px;
+            border-radius: 35px;
+            box-shadow: 0 10px 0 #222, 0 15px 25px black, inset 0 -5px 10px #777;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.1s cubic-bezier(0.2, 0, 0, 1), transform 0.2s;
+        }
+        .tv-btn:hover { transform: scale(1.08); background: #555; box-shadow: 0 12px 0 #222, 0 18px 30px black; }
+        .tv-btn:active { transform: translateY(8px) scale(1.03); box-shadow: 0 5px 0 #222, 0 12px 20px black; }
+
+        .theme-label {
+            color: var(--text-color, #7fff00);
+            font-size: 1.5rem;
+            margin: 15px 0 10px;
+            text-shadow: 0 0 12px var(--glow-color);
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+
+        .knob-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 20px 0 5px;
+        }
+
+        .knob {
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle at 30% 30%, #ddd, #333);
+            border-radius: 50%;
+            box-shadow: inset 0 -10px 10px #222, 0 12px 12px black, 0 0 0 4px #555, 0 0 0 6px #333;
+        }
+
+        .tv-led {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            animation: advanced-breathe 4s infinite;
+        }
+
+        @keyframes advanced-breathe {
+            0% { background: #0f0; box-shadow: 0 0 15px #0f0; }
+            25% { background: #ff0; box-shadow: 0 0 25px #ff0; }
+            50% { background: #0ff; box-shadow: 0 0 25px #0ff; }
+            75% { background: #f0f; box-shadow: 0 0 25px #f0f; }
+            100% { background: #0f0; box-shadow: 0 0 15px #0f0; }
+        }
+
+        .footer {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-shadow: 0 2px 4px black;
+            transition: opacity 0.3s;
+        }
+
+        /* ========== REMOTE (unchanged) ========== */
+        .remote {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            width: 320px;
+            border-radius: 60px 60px 35px 35px;
+            padding: 25px 20px;
+            box-shadow: 0 25px 35px black, inset 0 -8px 10px #111, inset 0 8px 12px #555, 0 0 0 2px #3a3a3a;
+            border: 2px solid #3a3a3a;
+            transition: transform 0.3s ease;
+        }
+        .remote:hover { transform: translateY(-8px); }
+
+        .remote-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        .remote-led {
+            width: 20px;
+            height: 20px;
+            background: #f00;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #f00;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .remote-led.power-on {
+            background: #0f0;
+            box-shadow: 0 0 25px #0f0;
+            animation: remote-breathe 1.8s infinite;
+        }
+
+        @keyframes remote-breathe {
+            0% { opacity: 0.8; box-shadow: 0 0 20px #0f0; }
+            50% { opacity: 1; box-shadow: 0 0 40px #0f0; }
+            100% { opacity: 0.8; box-shadow: 0 0 20px #0f0; }
+        }
+
+        .remote-brand {
+            color: #ccc;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 3px black;
+            font-weight: bold;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .remote-btn {
+            background: #333;
+            border: none;
+            color: #eee;
+            font-size: 1.4rem;
+            width: 65px;
+            height: 65px;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 #111, 0 12px 20px black, inset 0 -4px 8px #777;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.1s cubic-bezier(0.2, 0, 0, 1), transform 0.2s;
+        }
+        .remote-btn:hover { background: #444; transform: scale(1.1); box-shadow: 0 9px 0 #111, 0 15px 25px black; }
+        .remote-btn:active { transform: translateY(7px) scale(1.05); box-shadow: 0 3px 0 #111, 0 10px 18px black; }
+
+        .remote-btn.small { font-size: 1.8rem; }
+        .remote-btn.wide { width: 100px; }
+        .remote-btn.power { background: #4a2a2a; color: #faa; }
+
+        .number-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            justify-items: center;
+            margin: 20px 0;
+        }
+
+        .number-btn {
+            width: 60px;
+            height: 60px;
+            background: #2a2a2a;
+            border-radius: 50%;
+            box-shadow: 0 7px 0 #111, 0 8px 15px black;
+            border: none;
+            color: #ddd;
+            font-size: 1.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s linear, transform 0.2s;
+        }
+        .number-btn:hover { background: #3a3a3a; transform: scale(1.15); box-shadow: 0 8px 0 #111, 0 12px 20px black; }
+        .number-btn:active { transform: translateY(6px) scale(1.08); box-shadow: 0 2px 0 #111, 0 8px 12px black; }
+    </style>
+</head>
+<body>
+    <div class="tv-set">
+        <!-- TOPBAR with SIGNALS and RELAX -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <div class="lcd-panel">
+                    <div class="lcd-led"></div>
+                    <div class="lcd-text">
+                        <span class="line" id="modeDisplay">MODE: NORMAL</span>
+                        <span class="line" id="channelDisplay">CH: 1</span>
+                    </div>
+                </div>
+
+                <!-- Signal Meter -->
+                <div class="signal-meter" id="signalMeter">
+                    <div class="signal-bar sig4" id="bar1"></div>
+                    <div class="signal-bar sig4" id="bar2"></div>
+                    <div class="signal-bar sig4" id="bar3"></div>
+                    <div class="signal-bar sig4" id="bar4"></div>
+                </div>
+            </div>
+
+            <div class="topbar-buttons">
+                <button class="topbar-btn" id="modeBtn">MODE</button>
+                <button class="topbar-btn" id="signalBtn">SIGNAL</button>
+                <button class="topbar-btn" id="relaxBtn">RELAX</button>
+                <button class="topbar-btn" id="settingsBtn">SETTINGS</button>
+            </div>
+
+            <!-- Settings panel -->
+            <div class="settings-panel" id="settingsPanel">
+                <h3>⚙️ PICTURE ADJUST</h3>
+                <div class="slider-group">
+                    <label>BRIGHTNESS</label>
+                    <input type="range" id="brightness" min="0.5" max="1.5" step="0.1" value="1.0">
+                </div>
+                <div class="slider-group">
+                    <label>CONTRAST</label>
+                    <input type="range" id="contrast" min="0.5" max="1.5" step="0.1" value="1.0">
+                </div>
+                <button class="settings-btn" id="resetFilters">RESET</button>
+            </div>
+        </div>
+
+        <!-- TELEVISION -->
+        <div class="tv">
+            <div class="screen" id="screen">
+                <div class="time" id="currentTime">--:--:--</div>
+                <div class="tv-controls">
+                    <button class="tv-btn" id="tvPrevBtn">−</button>
+                    <button class="tv-btn" id="tvNextBtn">+</button>
+                </div>
+                <div class="theme-label" id="themeName">Retro Green</div>
+                <div class="knob-row">
+                    <div class="knob"></div>
+                    <div class="tv-led" id="tvLed"></div>
+                    <div class="knob"></div>
+                </div>
+                <div class="footer">⚡ DeepSeek TV • Signals & Relax</div>
+            </div>
+        </div>
+
+        <!-- REMOTE CONTROL -->
+        <div class="remote">
+            <div class="remote-header">
+                <div class="remote-led" id="remoteLed"></div>
+                <span class="remote-brand">DeepSeek</span>
+            </div>
+            <div class="button-row">
+                <button class="remote-btn power" id="powerBtn">⏻</button>
+                <button class="remote-btn small" id="remoteChDown">CH−</button>
+                <button class="remote-btn small" id="remoteChUp">CH+</button>
+            </div>
+            <div class="number-pad" id="numberPad"></div>
+            <div class="button-row">
+                <button class="remote-btn wide" disabled style="opacity:0.5">VOL</button>
+                <button class="remote-btn wide" disabled style="opacity:0.5">MUTE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const themes = [
+                { id: 'retro-green', name: 'Retro Green', bg: '#1a1f2e', text: '#7fff00', glow: '#7fff00' },
+                { id: 'amber-glow',  name: 'Amber Glow',  bg: '#2a1f0e', text: '#ffb000', glow: '#ffb000' },
+                { id: 'blue-night',  name: 'Blue Night',  bg: '#102030', text: '#4af',    glow: '#4af' },
+                { id: 'violet-haze', name: 'Violet Haze', bg: '#1e102a', text: '#c397ff', glow: '#c397ff' },
+                { id: 'modern-light',name: 'Modern Light',bg: '#e0e0e0', text: '#222',    glow: '#888' },
+                { id: 'sunset',      name: 'Sunset',      bg: '#331e1e', text: '#ff7f5f', glow: '#ff7f5f' }
+            ];
+
+            const screen = document.getElementById('screen');
+            const themeNameEl = document.getElementById('themeName');
+            const timeEl = document.getElementById('currentTime');
+            const tvLed = document.getElementById('tvLed');
+            const remoteLed = document.getElementById('remoteLed');
+            const modeDisplay = document.getElementById('modeDisplay');
+            const channelDisplay = document.getElementById('channelDisplay');
+
+            // Signal meter elements
+            const bars = [
+                document.getElementById('bar1'),
+                document.getElementById('bar2'),
+                document.getElementById('bar3'),
+                document.getElementById('bar4')
+            ];
+
+            const tvPrev = document.getElementById('tvPrevBtn');
+            const tvNext = document.getElementById('tvNextBtn');
+            const powerBtn = document.getElementById('powerBtn');
+            const remoteChUp = document.getElementById('remoteChUp');
+            const remoteChDown = document.getElementById('remoteChDown');
+            const numberPad = document.getElementById('numberPad');
+
+            const modeBtn = document.getElementById('modeBtn');
+            const signalBtn = document.getElementById('signalBtn');
+            const relaxBtn = document.getElementById('relaxBtn');
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const brightnessSlider = document.getElementById('brightness');
+            const contrastSlider = document.getElementById('contrast');
+            const resetFilters = document.getElementById('resetFilters');
+
+            let currentThemeIndex = 0;
+            let powerOn = true;
+            let currentMode = 0;
+            let signalStrength = 4; // 1-4
+            let relaxActive = false;
+
+            const modeFilters = ['none', 'sepia(0.7)', 'hue-rotate(180deg) saturate(1.5)', 'sepia(0.4) hue-rotate(15deg) brightness(1.1)'];
+            const modeNames = ['NORMAL', 'SEPIA', 'VINTAGE', 'WARM'];
+
+            function flashScreen() { if (!powerOn) return; screen.classList.add('flash'); setTimeout(() => screen.classList.remove('flash'), 200); }
+            
+            function setPower(state) {
+                powerOn = state;
+                if (powerOn) { 
+                    screen.classList.remove('power-off'); 
+                    remoteLed.classList.add('power-on'); 
+                    applyTheme(currentThemeIndex); 
+                    updateScreenFilter();
+                    if (relaxActive) screen.classList.add('relax-mode');
+                } else { 
+                    screen.classList.add('power-off'); 
+                    remoteLed.classList.remove('power-on');
+                    screen.classList.remove('relax-mode');
+                }
+            }
+
+            function applyTheme(index) {
+                const theme = themes[index]; if (!theme) return;
+                currentThemeIndex = index;
+                if (powerOn) {
+                    screen.style.setProperty('--bg-color', theme.bg);
+                    screen.style.setProperty('--text-color', theme.text);
+                    screen.style.setProperty('--glow-color', theme.glow);
+                    themeNameEl.textContent = theme.name;
+                    flashScreen();
+                } else themeNameEl.textContent = theme.name;
+                channelDisplay.textContent = `CH: ${index + 1}`;
+            }
+            function nextTheme() { applyTheme((currentThemeIndex + 1) % themes.length); }
+            function prevTheme() { applyTheme((currentThemeIndex - 1 + themes.length) % themes.length); }
+            function selectThemeByNumber(num) { if (num >= 1 && num <= themes.length) applyTheme(num - 1); }
+
+            function setMode(index) {
+                currentMode = index % modeFilters.length;
+                modeDisplay.textContent = `MODE: ${modeNames[currentMode]}`;
+                updateScreenFilter();
+            }
+            function nextMode() { setMode(currentMode + 1); }
+
+            // Signal strength control
+            function setSignalStrength(level) {
+                signalStrength = Math.min(4, Math.max(1, level));
+                bars.forEach((bar, idx) => {
+                    bar.className = 'signal-bar';
+                    if (idx < signalStrength) {
+                        bar.classList.add(`sig${signalStrength}`);
+                    } else {
+                        bar.classList.add('sig1'); // dimmest
+                        bar.style.background = '#333';
+                        bar.style.boxShadow = 'none';
+                    }
+                });
+            }
+
+            function nextSignal() {
+                let newLevel = (signalStrength % 4) + 1;
+                setSignalStrength(newLevel);
+            }
+
+            // Relax mode toggle
+            function toggleRelax() {
+                relaxActive = !relaxActive;
+                if (relaxActive) {
+                    screen.classList.add('relax-mode');
+                    relaxBtn.style.background = 'linear-gradient(145deg, #5a7a5a, #2a4a2a)';
+                } else {
+                    screen.classList.remove('relax-mode');
+                    relaxBtn.style.background = ''; // revert
+                }
+                updateScreenFilter(); // reapply base filter
+            }
+
+            function updateScreenFilter() {
+                if (!powerOn) return;
+                let baseFilter = modeFilters[currentMode];
+                if (relaxActive) {
+                    // Relax mode overrides filter, but we keep brightness/contrast
+                    baseFilter = 'brightness(1.1) contrast(0.9) sepia(0.2) hue-rotate(10deg)';
+                }
+                const brightness = brightnessSlider.value;
+                const contrast = contrastSlider.value;
+                screen.style.filter = `${baseFilter} brightness(${brightness}) contrast(${contrast})`;
+            }
+
+            function updateClock() {
+                const now = new Date();
+                timeEl.textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            }
+            updateClock(); setInterval(updateClock, 1000);
+
+            // Number buttons
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'number-btn';
+                btn.textContent = i;
+                btn.addEventListener('click', () => selectThemeByNumber(i));
+                numberPad.appendChild(btn);
+            }
+
+            tvPrev.addEventListener('click', prevTheme);
+            tvNext.addEventListener('click', nextTheme);
+            remoteChUp.addEventListener('click', nextTheme);
+            remoteChDown.addEventListener('click', prevTheme);
+            powerBtn.addEventListener('click', () => setPower(!powerOn));
+            modeBtn.addEventListener('click', nextMode);
+            signalBtn.addEventListener('click', nextSignal);
+            relaxBtn.addEventListener('click', toggleRelax);
+
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsPanel.classList.toggle('show');
+            });
+            document.addEventListener('click', (e) => {
+                if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target))
+                    settingsPanel.classList.remove('show');
+            });
+            settingsPanel.addEventListener('click', e => e.stopPropagation());
+
+            brightnessSlider.addEventListener('input', updateScreenFilter);
+            contrastSlider.addEventListener('input', updateScreenFilter);
+            resetFilters.addEventListener('click', () => {
+                brightnessSlider.value = 1.0;
+                contrastSlider.value = 1.0;
+                updateScreenFilter();
+            });
+
+            setPower(true);
+            applyTheme(0);
+            setMode(0);
+            setSignalStrength(4); // full bars
+            updateScreenFilter();
+        })();
+    </script>
+</body>
+</html>
